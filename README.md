@@ -1,5 +1,9 @@
 # Pulso
 
+**[Descargar Pulso para Android · APK de la última versión](https://github.com/jlalla/Pulso/releases/latest/download/Pulso.apk)**
+
+Requiere Android 8.0 o posterior. Abrí el APK desde el celular para instalar o actualizar la app.
+
 Temporizador de intervalos para Android pensado para entrenamientos tipo Tabata. Funciona sin conexión, sin cuenta y sin permisos de red. Las rutinas se guardan en el dispositivo.
 
 ## Cómo entrenar
@@ -7,7 +11,7 @@ Temporizador de intervalos para Android pensado para entrenamientos tipo Tabata.
 1. Elegí cuántas rondas vas a hacer y cuántos ejercicios tiene cada una.
 2. Ajustá los tiempos con **+** y **−** o tocá un valor para ingresar los segundos exactos. Podés poner los descansos en cero.
 3. Usá **Poner nombres** para identificar los ejercicios. La secuencia se repite en cada ronda.
-4. Elegí el tema claro u oscuro y activá o desactivá el sonido.
+4. Elegí el sol para el tema claro o la luna para el oscuro. El tema activo se marca en verde. Con el sonido activado, vas a escuchar un aviso cuando falten 3, 2 y 1 segundos para terminar la rutina.
 5. Tocá **Guardar** para conservar la rutina y recuperarla desde **Mis rutinas**.
 6. Tocá **Empezar**. Tenés cinco segundos para prepararte.
 

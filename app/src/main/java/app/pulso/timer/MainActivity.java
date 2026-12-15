@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     String time(int s){return String.format(Locale.US,"%02d:%02d",s/60,s%60);}
     String[] names=new String[99];
     boolean sound;
-    int beep=-1;
+    int beep=-1, lastCue=-1;
     TextView remainingTotal;
     String data(){String result=Arrays.toString(plan.v).replaceAll("[^0-9,]","");
         for(int i=0;i<plan.v[1];i++)result+="|"+android.net.Uri.encode(names[i]==null?"":names[i]);
@@ -53,12 +53,14 @@ public class MainActivity extends Activity {
         });
         home();
         if(state!=null && state.getInt("index",-1)>=0){
+            lastCue=state.getInt("cue",-1);
             index=state.getInt("index");paused=state.getBoolean("paused");
             deadline=state.getLong("end");left=state.getLong("left");runScreen();
         }
     }
     protected void onSaveInstanceState(Bundle b){
         super.onSaveInstanceState(b);
+        b.putInt("cue",lastCue);
         b.putInt("index",index);b.putBoolean("paused",paused);
         b.putLong("end",deadline);b.putLong("left",left);
     }
@@ -101,9 +103,22 @@ public class MainActivity extends Activity {
         screen();
         LinearLayout bar=box(page,true);
         align(text(bar,"Pulso",29,ink,true));
-        button(bar,dark?"☀  Claro":"☾  Oscuro",false,()->{
-            dark=!dark;prefs.edit().putBoolean("dark",dark).apply();home();
-        });
+        LinearLayout themes=new LinearLayout(this);
+        themes.setPadding(dp(4),dp(4),dp(4),dp(4));
+        fill(themes,card,28);
+        bar.addView(themes,dp(128),dp(56));
+        for(boolean night:new boolean[]{false,true}){
+            boolean active=dark==night;
+            TextView option=button(themes,night?"☾":"☀",false,()->{
+                if(dark==night)return;
+                dark=night;prefs.edit().putBoolean("dark",dark).apply();home();
+            });
+            option.setContentDescription(night?"Modo oscuro":"Modo claro");
+            option.setSelected(active);
+            option.setTextSize(24);
+            option.setTextColor(active?black:soft);
+            fill(option,active?accent:card,24);
+        }
         gap(16);
         LinearLayout hero=box(page,true);fill(hero,accent,24);hero.setPadding(dp(18),dp(14),dp(18),dp(14));
         total=text(hero,time(plan.total()),36,black,true);align(total);
@@ -135,7 +150,7 @@ public class MainActivity extends Activity {
         gap(10);LinearLayout actions=box(page,true);
         button(actions,"Mis rutinas",false,this::library);actions.addView(new View(this),dp(10),1);
         button(actions,"Guardar",false,this::save);
-        gap(12);button(page,"Empezar  ▶",true,()->{index=0;beep=-1;paused=false;deadline=now()+5000;runScreen();});
+        gap(12);button(page,"Empezar  ▶",true,()->{index=0;lastCue=beep=-1;paused=false;deadline=now()+5000;runScreen();});
         gap(9);text(page,"5 segundos de preparación antes de empezar",13,soft,false);
     }
     void exerciseNames(){
@@ -244,7 +259,6 @@ public class MainActivity extends Activity {
             deadline+=steps.get(index).seconds*1000L;remaining=deadline-now();
         }
         Routine.Step s=steps.get(index);
-        if(sound && index!=old && tone!=null)tone.startTone(s.type==1?ToneGenerator.TONE_PROP_BEEP2:ToneGenerator.TONE_PROP_BEEP,350);
         int seconds=(int)((remaining+999)/1000);
         if(s.type==0 && !paused && beep!=seconds){
             if(sound&&tone!=null)tone.startTone(ToneGenerator.TONE_PROP_BEEP,100);
@@ -252,6 +266,12 @@ public class MainActivity extends Activity {
         }
         int pending=s.type==0?0:seconds;
         for(int j=index+1;j<steps.size();j++)pending+=steps.get(j).seconds;
+        if(Routine.finalCue(pending,lastCue,s.type==0,paused,sound)){
+            lastCue=pending;
+            if(tone!=null)tone.startTone(ToneGenerator.TONE_PROP_BEEP,100);
+        }else if(sound && index!=old && tone!=null){
+            tone.startTone(s.type==1?ToneGenerator.TONE_PROP_BEEP2:ToneGenerator.TONE_PROP_BEEP,350);
+        }
         remainingTotal.setText("Tiempo restante  "+time(pending));
         int color=s.type>=2?0xff86dcff:accent;
         info.setText("Ronda "+s.round+" / "+plan.v[0]+"    ·    Ejercicio "+s.exercise+" / "+plan.v[1]);

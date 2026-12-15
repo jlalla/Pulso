@@ -2,6 +2,9 @@ package app.pulso.timer;
 import java.util.*;
 
 class Routine {
+    static boolean finalCue(int pending, int lastCue, boolean preparing, boolean paused, boolean sound){
+        return sound && !preparing && !paused && pending>=1 && pending<=3 && pending!=lastCue;
+    }
     int[] v={4,8,20,10,60};
     static class Step {
         final int round,exercise,seconds,type;
